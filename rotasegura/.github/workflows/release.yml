@@ -1,0 +1,28 @@
+name: Release
+
+# Publica uma GitHub Release com o build zipado sempre que uma tag vX.Y.Z é enviada.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ci
+      - name: Empacotar build
+        run: cd dist && zip -r ../rotasegura-${{ github.ref_name }}.zip .
+      - name: Criar release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rotasegura-${{ github.ref_name }}.zip
+          body_path: CHANGELOG.md
